@@ -12,6 +12,7 @@ import {
   buildCoverLetterUserPrompt,
 } from "../prompts/coverLetter.js";
 import { runQualityChecks, containsDash } from "../validators/coverLetter.js";
+import { postProcessLetter, formatDateBlock } from "./letterFormatting.js";
 
 const MAX_RETRIES = 2;
 
@@ -87,7 +88,7 @@ export async function generateCoverLetter(
       maxTokens: 2048,
     });
 
-    coverLetterText = postProcess(raw);
+    coverLetterText = postProcessLetter(raw);
 
     if (!containsDash(coverLetterText)) break;
 
@@ -121,34 +122,6 @@ export async function generateCoverLetter(
   };
 }
 
-/** Post-process the LLM output to enforce formatting rules. */
-function postProcess(text: string): string {
-  let result = text.trim();
-
-  // Strip markdown fences if the model wrapped the output
-  result = result.replace(/^```[\w]*\n?/, "").replace(/\n?```$/, "");
-
-  // Replace all dash variants with commas or spaces
-  result = result.replace(/\s*[–—]\s*/g, ", ");
-  result = result.replace(/-/g, " ");
-
-  // Remove any bullet-like lines (convert to inline text)
-  result = result
-    .split("\n")
-    .map((line) => {
-      const trimmed = line.trimStart();
-      if (/^[*•]\s/.test(trimmed)) return trimmed.slice(2);
-      if (/^\d+\.\s/.test(trimmed)) return trimmed.replace(/^\d+\.\s/, "");
-      return line;
-    })
-    .join("\n");
-
-  // Normalize multiple blank lines to exactly one
-  result = result.replace(/\n{3,}/g, "\n\n");
-
-  return result.trim();
-}
-
 function buildExtractedFields(
   parsedJob: Awaited<ReturnType<typeof parseJobPosting>>,
   profile: CoverLetterRequest["candidate_profile"],
@@ -178,13 +151,4 @@ function buildExtractedFields(
       chosenSkills.length > 0 ? chosenSkills : profile.skills.slice(0, 5),
     used_documents: usedDocNames,
   };
-}
-
-/** Format date as "4 March 2026" style. */
-function formatDateBlock(d: Date): string {
-  const months = [
-    "January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December",
-  ];
-  return `${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
 }

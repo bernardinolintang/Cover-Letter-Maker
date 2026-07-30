@@ -5,7 +5,12 @@ import documentsRouter from "./routes/documents.js";
 import coverLetterRouter from "./routes/coverLetter.js";
 import profileRouter from "./routes/profile.js";
 import jobRouter from "./routes/job.js";
+import applicationRouter from "./routes/application.js";
 import { COVER_LETTER_SYSTEM_PROMPT } from "./prompts/coverLetter.js";
+import {
+  asConfigurationError,
+  asRateLimitError,
+} from "./services/apiErrors.js";
 
 const app = express();
 
@@ -16,6 +21,7 @@ app.use("/api/documents", documentsRouter);
 app.use("/api/cover-letter", coverLetterRouter);
 app.use("/api/profile", profileRouter);
 app.use("/api/job", jobRouter);
+app.use("/api/application", applicationRouter);
 
 app.get("/api/health", (_req, res) => {
   res.json({
@@ -39,10 +45,22 @@ app.use(
     res: express.Response,
     _next: express.NextFunction
   ) => {
-    console.error("Unhandled Express error:", err);
-    if (!res.headersSent) {
-      res.status(500).json({ error: err.message || "Internal server error" });
+    if (res.headersSent) return;
+
+    // Provider quota and configuration failures reach here from the legacy routes
+    // too, and their raw messages are nested JSON that must not be shown to a user.
+    const friendly = asRateLimitError(err) ?? asConfigurationError(err);
+    if (friendly) {
+      console.warn(`Unhandled Express error: ${friendly.code}`);
+      res.status(friendly.status).json({
+        error: friendly.message,
+        code: friendly.code,
+      });
+      return;
     }
+
+    console.error("Unhandled Express error:", err);
+    res.status(500).json({ error: err.message || "Internal server error" });
   }
 );
 

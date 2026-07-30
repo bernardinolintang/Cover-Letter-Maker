@@ -144,7 +144,9 @@ export function InstructionsEditor({ open, onOpenChange, onInstructionsSaved }: 
                 <Label htmlFor="inst-tone">Preferred tone style</Label>
                 <Select
                   value={instructions.tone || "professional"}
-                  onValueChange={(value) => update("tone", value)}
+                  onValueChange={(value) =>
+                    update("tone", value as GenerationInstructions["tone"])
+                  }
                 >
                   <SelectTrigger id="inst-tone">
                     <SelectValue placeholder="Select a tone" />

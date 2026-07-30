@@ -10,6 +10,13 @@ function getClient(): Groq {
   return client;
 }
 
+export interface ChatOptions {
+  temperature?: number;
+  maxTokens?: number;
+  /** Ask the provider to constrain the response to a JSON object. */
+  json?: boolean;
+}
+
 /**
  * Send a chat completion request to Groq and return the full text response.
  * Uses the model specified in GROQ_MODEL env var (default: llama-3.3-70b-versatile).
@@ -17,7 +24,7 @@ function getClient(): Groq {
 export async function chatCompletion(
   systemPrompt: string,
   userPrompt: string,
-  options?: { temperature?: number; maxTokens?: number }
+  options?: ChatOptions
 ): Promise<string> {
   const groq = getClient();
   const model = process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
@@ -30,6 +37,9 @@ export async function chatCompletion(
     ],
     temperature: options?.temperature ?? 0.7,
     max_tokens: options?.maxTokens ?? 2048,
+    ...(options?.json
+      ? { response_format: { type: "json_object" as const } }
+      : {}),
   });
 
   const content = response.choices[0]?.message?.content;

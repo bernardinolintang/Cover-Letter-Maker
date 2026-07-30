@@ -2,8 +2,9 @@ import { useState, useEffect } from "react";
 import {
   Download, Sparkles, Loader2, History, User, Settings,
   AlertCircle, CheckCircle2, Pencil, Undo2, Redo2, Eraser,
-  Sun, Moon, Copy, FileDown, Edit3, Check, Link2, Wand2,
+  Sun, Moon, Copy, FileDown, Edit3, Check, Link2, Wand2, LayoutDashboard,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -420,6 +421,16 @@ const Index = () => {
             </div>
           </div>
           <div className="flex flex-wrap items-center justify-end gap-2">
+            <Button
+              asChild
+              size="sm"
+              className="gap-2 bg-accent text-accent-foreground hover:bg-accent/90"
+            >
+              <Link to="/dashboard">
+                <LayoutDashboard className="h-4 w-4" />
+                Application Pack Builder
+              </Link>
+            </Button>
             {mounted && (
               <Button
                 variant="ghost"
