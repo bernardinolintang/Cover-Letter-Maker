@@ -1,4 +1,4 @@
-# CoverCraft
+# CoverCraft: AI Application Pack Builder
 
 I built CoverCraft because tailoring a resume and cover letter for every application takes too long, and AI tools often invent facts.
 
