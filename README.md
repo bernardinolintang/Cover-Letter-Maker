@@ -1,6 +1,10 @@
 # CoverCraft
 
-AI **Application Pack Builder**. Save your experience once as a bank of verified evidence, then turn any job description into a requirement match analysis, a tailored one-page resume (LaTeX + PDF) and a matching cover letter that cannot contradict it.
+I built CoverCraft because tailoring a resume and cover letter for every application takes too long, and AI tools often invent facts.
+
+CoverCraft is now an application pack builder. You save your real experience once, then it turns a job description into a match analysis, a tailored one page resume and a matching cover letter. Every claim is checked against the evidence you saved, so it should not invent facts about you.
+
+**Live demo:** [cover-letter-maker-one.vercel.app](https://cover-letter-maker-one.vercel.app)
 
 ## Tech Stack
 
